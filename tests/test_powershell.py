@@ -49,7 +49,7 @@ public static class SaodemGeometryFixture {
             mock.write_text(fixture)
             script.write_text('''$ErrorActionPreference = 'Stop'
 $tokens = $null; $errors = $null
-foreach ($path in @($env:SAODEM_SCRIPT, $env:SAODEM_INSTALL_SCRIPT, $env:SAODEM_PLAYBACK_SCRIPT)) {
+foreach ($path in @($env:SAODEM_SCRIPT, $env:SAODEM_INSTALL_SCRIPT, $env:SAODEM_PLAYBACK_SCRIPT, $env:SAODEM_BOOTSTRAP_SCRIPT)) {
   [void][System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors)
   if ($errors.Count) { throw ($errors | Out-String) }
 }
@@ -77,6 +77,7 @@ Write-Output 'PASS'
 ''')
             result = self.invoke(script, {'SAODEM_SCRIPT': str(ROOT / 'saodem/assets/PlayOverlay.ps1'),
                                          'SAODEM_INSTALL_SCRIPT': str(ROOT / 'install.ps1'),
+                                         'SAODEM_BOOTSTRAP_SCRIPT': str(ROOT / 'bootstrap.ps1'),
                                          'SAODEM_NATIVE': str(native), 'SAODEM_FIXTURE': str(mock),
                                          'SAODEM_PLAYBACK_SCRIPT': str(ROOT / 'tools/windows_playback_check.ps1'),
                                          'SAODEM_PLAYBACK_NATIVE': str(playback_native)})

@@ -91,6 +91,7 @@ def main():
     license_file = next(path for path in dist.files if str(path).endswith('licenses/COPYING.txt'))
     shutil.copy2(dist.locate_file(license_file), notices / 'PYINSTALLER.txt')
     shutil.copy2(ROOT / 'README.md', bundle / 'README.md')
+    shutil.copy2(ROOT / 'README.en.md', bundle / 'README.en.md')
     shutil.copy2(ROOT / 'DESIGN.md', bundle / 'DESIGN.md')
     shutil.copytree(ROOT / 'docs', bundle / 'docs')
     if (ROOT / 'LICENSE').is_file():

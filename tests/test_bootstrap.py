@@ -129,6 +129,8 @@ public class Installer { public static int Main(string[] args) {
     def invoke_powershell(self, **environment):
         script = self.folder / 'check.ps1'
         script.write_text('''$ErrorActionPreference = 'Stop'
+$env:PROCESSOR_ARCHITECTURE = $env:SAODEM_TEST_WINDOWS_ARCH
+$env:PROCESSOR_ARCHITEW6432 = $env:SAODEM_TEST_WINDOWS_NATIVE_ARCH
 function Invoke-WebRequest {
  param([switch]$UseBasicParsing, [string]$Uri, [string]$OutFile)
  $url = $Uri.Replace('https://github.com/nuomistack/saodem', $env:SAODEM_TEST_RELEASE_URL)
@@ -141,8 +143,8 @@ function Invoke-RestMethod {
 Invoke-Expression ([IO.File]::ReadAllText($env:SAODEM_TEST_BOOTSTRAP))
 ''')
         return subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-File', str(script)],
-                              env={**self.env, 'OS': 'Windows_NT', 'PROCESSOR_ARCHITECTURE': 'AMD64',
-                                   'PROCESSOR_ARCHITEW6432': '', 'SAODEM_TEST_BOOTSTRAP': str(ROOT / 'bootstrap.ps1'),
+                              env={**self.env, 'SAODEM_TEST_WINDOWS_ARCH': 'AMD64',
+                                   'SAODEM_TEST_WINDOWS_NATIVE_ARCH': '', 'SAODEM_TEST_BOOTSTRAP': str(ROOT / 'bootstrap.ps1'),
                                    'DOTNET_SYSTEM_GLOBALIZATION_INVARIANT': '1', **environment},
                               capture_output=True, text=True, timeout=45, check=False)
 
@@ -182,13 +184,13 @@ Invoke-Expression ([IO.File]::ReadAllText($env:SAODEM_TEST_BOOTSTRAP))
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertEqual(list(self.downloads.glob('saodem-download*')), [])
 
-    @unittest.skipUnless(POWERSHELL, 'Requires PowerShell')
+    @unittest.skipUnless(os.name == 'nt' and POWERSHELL, 'Requires Windows PowerShell')
     def test_windows_latest_and_32bit_shell_on_x64(self):
         self.check_success(self.invoke_powershell())
         self.assertIn('/api/latest', self.requests)
-        self.check_success(self.invoke_powershell(PROCESSOR_ARCHITECTURE='x86', PROCESSOR_ARCHITEW6432='AMD64'))
+        self.check_success(self.invoke_powershell(SAODEM_TEST_WINDOWS_ARCH='x86', SAODEM_TEST_WINDOWS_NATIVE_ARCH='AMD64'))
 
-    @unittest.skipUnless(POWERSHELL, 'Requires PowerShell')
+    @unittest.skipUnless(os.name == 'nt' and POWERSHELL, 'Requires Windows PowerShell')
     def test_windows_pinned_release_and_failure_cleanup(self):
         self.check_success(self.invoke_powershell(SAODEM_VERSION='v0.4.0'))
         self.assertNotIn('/api/latest', self.requests)
@@ -199,7 +201,7 @@ Invoke-Expression ([IO.File]::ReadAllText($env:SAODEM_TEST_BOOTSTRAP))
         self.assertIn('SHA256 mismatch', result.stderr)
         self.corrupt_checksum, self.download_failure = False, True
         self.check_rejected(self.invoke_powershell(SAODEM_VERSION='v0.4.0'))
-        self.check_rejected(self.invoke_powershell(PROCESSOR_ARCHITECTURE='ARM64'))
+        self.check_rejected(self.invoke_powershell(SAODEM_TEST_WINDOWS_ARCH='ARM64'))
         self.check_rejected(self.invoke_powershell(SAODEM_VERSION='v0.4.0/../../bad'))
         self.download_failure = False
         result = self.invoke_powershell(SAODEM_VERSION='v0.4.0', SAODEM_TEST_INSTALL_EXIT='7')

@@ -50,6 +50,7 @@ def main():
         assert (bundle / 'licenses/PYTHON.txt').is_file()
         assert (bundle / 'licenses/PYINSTALLER.txt').is_file()
         assert (bundle / 'docs/CODE_GUIDE.md').is_file()
+        assert (bundle / 'README.en.md').is_file()
         if sys.platform == 'win32':
             program = tools / 'stub.cs'
             program.write_text('using System; public class Stub { public static void Main() { Console.WriteLine("CLAUDE-STUB"); } }')

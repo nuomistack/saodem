@@ -1,5 +1,7 @@
 # Saodem
 
+[简体中文](README.md) | [English](README.en.md)
+
 给 Claude Code 和 Codex CLI 增加各自的开场与循环动画。
 
 Saodem 是独立的终端包装层，不修改官方 CLI。视频使用系统播放器。动画结束或跳过后，官方 CLI 直接接管终端。
