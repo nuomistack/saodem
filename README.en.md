@@ -110,8 +110,8 @@ macOS provides host detection for Terminal, iTerm, Ghostty, kitty, WezTerm, Alac
 
 ## Platform verification
 
-- macOS Intel: both video sequences, loops, crossfades, CLI handoff, and Terminal/iTerm window operations have been tested locally.
-- Apple Silicon: builds and installation checks pass on a separate runner; actual playback on a device has not been tested.
+- macOS Intel package: playback, loops, crossfades, CLI handoff, and Terminal/iTerm window operations have been tested through Rosetta on Apple Silicon. Builds and installation checks pass on an Intel runner. Playback on a physical Intel Mac has not been tested.
+- Apple Silicon: the published ARM64 package has been run natively on this machine, with the player process CPU type confirmed as ARM64. Claude/Codex in Terminal and Codex in iTerm passed screenshot frame-change, intro-to-loop, bottom/right resize, same-desktop occlusion, and exit checks. Native ARM64 window tests also cover fullscreen, hide/restore, and close handling. This playback verification used muted audio.
 - Windows: the real package has passed video rendering, looping, resizing, minimize/restore, Enter dismissal, and host-close checks on a GitHub Windows runner. Tests use an isolated window and muted audio. Actual Windows Terminal behavior and speaker output have not been verified. Windows currently has no crossfade.
 - Other macOS terminals: host rules and overrides are available; terminals not installed on the test machine have not been tested.
 - Linux: optional mpv/ffplay playback is available; no standalone native package is provided.

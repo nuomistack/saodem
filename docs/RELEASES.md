@@ -15,7 +15,9 @@
 
 首发面向 macOS 12+（Intel/Apple Silicon）和 Windows 10/11 普通桌面版本。Windows 自动注册 PowerShell 配置；在 cmd.exe 中可直接使用 saodem.exe claude。Linux 真视频免依赖播放尚未实现，不在首发包承诺内。
 
-macOS Intel 包已在本机验证播放。GitHub Actions 已通过 Intel、Apple Silicon 和 Windows 的构建及安装检查；Windows 的两套视频、循环、缩放、最小化恢复、跳过和关闭宿主也已在真实桌面测试窗口中通过。Apple Silicon 实际播放、Windows Terminal 的真实终端体验与扬声器声音尚未验证。
+macOS Intel 包已在 Apple Silicon 上通过 Rosetta 验证播放，Intel 实体机上的播放尚未实测。正式 ARM64 包已在 Apple Silicon 本机原生运行，播放器进程 CPU 类型确认为 ARM64；Terminal 中的 Claude/Codex、iTerm 中的 Codex 已通过实际画面变化、主视频转循环、底部/右侧缩放、同桌面遮挡后继续播放及退出检查。ARM64 原生窗口测试还覆盖全屏、隐藏恢复与关闭操作，本轮采用静音播放。
+
+GitHub Actions 已通过 Intel、Apple Silicon 和 Windows 的构建及安装检查；Windows 的两套视频、循环、缩放、最小化恢复、跳过和关闭宿主也已在真实桌面测试窗口中通过。Windows Terminal 的真实终端体验与扬声器声音尚未验证。
 
 当前 macOS 包采用临时签名，未使用 Developer ID 签名或公证；Windows 可执行文件未签名。
 

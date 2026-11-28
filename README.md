@@ -104,8 +104,8 @@ macOS 对 Terminal、iTerm、Ghostty、kitty、WezTerm、Alacritty 和 Warp 提�
 
 ## 平台验证状态
 
-- macOS Intel：已在本机验证两套视频、循环、叠化、跳过后进入官方 CLI，以及 Terminal/iTerm 窗口操作。
-- Apple Silicon：独立 runner 的构建及安装检查通过，尚未在设备上实际播放。
+- macOS Intel 包：已在 Apple Silicon 上通过 Rosetta 验证播放、循环、叠化、CLI 接管和 Terminal/iTerm 窗口操作；Intel runner 的构建及安装检查通过。Intel 实体机上的播放尚未实测。
+- Apple Silicon：正式 ARM64 包已在本机原生运行，进程 CPU 类型确认为 ARM64；Terminal 中的 Claude/Codex、iTerm 中的 Codex 已通过实际截图帧变化、主视频转循环、底部/右侧缩放、同桌面遮挡后继续播放及退出检查。ARM64 原生窗口测试还覆盖全屏、隐藏恢复与关闭操作。本轮视频检查采用静音播放。
 - Windows：GitHub Windows runner 上已通过真实安装包的画面、循环、缩放、最小化恢复、回车跳过和关闭宿主检查。使用隔离测试窗口、静音运行，未验证真实 Windows Terminal 和扬声器声音；当前没有叠化。
 - 其他 macOS 独立终端：已提供识别规则及宿主覆盖设置，未安装的终端尚未实测。
 - Linux：可选外部 mpv/ffplay，不提供免依赖原生发行包。
