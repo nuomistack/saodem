@@ -1,0 +1,2 @@
+# Build tools only; excluded from user packages.
+pyinstaller==6.22.3

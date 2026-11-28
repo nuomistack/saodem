@@ -1,0 +1,7 @@
+{
+  "media": {
+    "intro": "media/intro.mp4",
+    "loop": "media/loop.mp4",
+    "max_seconds": 10.04
+  }
+}
