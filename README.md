@@ -4,7 +4,44 @@
 
 Saodem 是独立的终端包装层，不修改官方 CLI。视频使用系统播放器。动画结束或跳过后，官方 CLI 直接接管终端。
 
-## 源码、发行包与 curl 安装
+## 一键安装
+
+macOS（Intel / Apple Silicon）：
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.sh | sh
+~~~
+
+Windows x64，在 PowerShell 中运行：
+
+~~~powershell
+irm https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.ps1 | iex
+~~~
+
+脚本下载最新正式 Release，验证 SHA256 后安装到用户目录，不需要管理员权限，也不安装系统 Python、Swift 或第三方播放器。Claude Code / Codex CLI 本身需要已安装。安装完成后新开终端，运行 claude 或 codex。
+
+更新时再次运行同一条安装命令，已有配置会保留。查看状态和卸载：
+
+~~~sh
+saodem --status
+saodem --uninstall
+~~~
+
+指定版本时设置 SAODEM_VERSION，例如 macOS：
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.sh | SAODEM_VERSION=v0.4.0 sh
+~~~
+
+Windows：
+
+~~~powershell
+$env:SAODEM_VERSION = 'v0.4.0'
+irm https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.ps1 | iex
+Remove-Item Env:SAODEM_VERSION
+~~~
+
+## 源码与发行包
 
 GitHub 仓库保存源码，GitHub Releases 分发可以直接运行的发行包。两者都属于本项目，但用户安装时通常只需要发行包。
 
@@ -16,15 +53,13 @@ GitHub 仓库保存源码，GitHub Releases 分发可以直接运行的发行包
 
 构建产物是生成的可执行程序、运行时和安装包。例如 macOS Intel 包为 saodem-macos-x86_64.tar.gz，Apple Silicon 包为 saodem-macos-arm64.tar.gz，Windows x64 包为 saodem-windows-x86_64.zip。
 
-用户的一行安装流程应为：curl 下载引导脚本 → 自动选择 Release 安装包 → 解压 → 执行安装。构建在开发者电脑或 GitHub Actions 中完成，用户不需要自行构建。
-
-**当前状态：install.sh 和 install.ps1 只支持本地源码或已解压的发行包，尚未提供 curl 下载引导脚本。** 完成 GitHub 仓库和公开 Release 发布后，才能接入实际下载地址；本 README 暂不列出不可执行的占位 curl 命令。
+一键安装流程为：下载引导脚本 → 选择正式 Release 与架构 → 下载并校验 → 解压安装。构建在 GitHub Actions 中完成，用户不需要自行构建。bootstrap.sh/bootstrap.ps1 下载发行包；install.sh/install.ps1 用于本地源码或已解压的发行包。
 
 build/ 是构建过程中的临时目录，dist/ 保存最终发行包及校验文件。这两个目录已被 Git 忽略，通常不提交到源码仓库；最终安装包通过 GitHub Releases 分发。
 
 ## 下载使用
 
-下载 GitHub Releases 中对应系统和架构的发行包：
+也可以从 [GitHub Releases](https://github.com/nuomistack/saodem/releases) 手动下载对应系统和架构的发行包：
 
 - macOS：解压后运行 `./saodem --install` 或 `./install.sh`。
 - Windows：双击 `install.cmd`，或运行 `saodem.exe --install`。
@@ -68,8 +103,8 @@ macOS 对 Terminal、iTerm、Ghostty、kitty、WezTerm、Alacritty 和 Warp 提�
 ## 平台验证状态
 
 - macOS Intel：已在本机验证两套视频、循环、叠化、跳过后进入官方 CLI，以及 Terminal/iTerm 窗口操作。
-- Apple Silicon：原生播放器已交叉编译检查，尚未在设备上实际运行。
-- Windows：脚本语法、Win32 声明和 DPI/客户区计算已检查。实际安装包的画面、循环和窗口验证已接入 Windows 构建步骤，结果待 Windows 环境执行；当前没有叠化。
+- Apple Silicon：独立 runner 的构建及安装检查通过，尚未在设备上实际播放。
+- Windows：GitHub Windows runner 上已通过真实安装包的画面、循环、缩放、最小化恢复、回车跳过和关闭宿主检查。使用隔离测试窗口、静音运行，未验证真实 Windows Terminal 和扬声器声音；当前没有叠化。
 - 其他 macOS 独立终端：已提供识别规则及宿主覆盖设置，未安装的终端尚未实测。
 - Linux：可选外部 mpv/ffplay，不提供免依赖原生发行包。
 

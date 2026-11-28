@@ -35,7 +35,9 @@ PlayOverlay.ps1 使用系统 WPF MediaElement。Get-SaodemHostGeometry() 从 Win
 
 ## 安装与测试
 
-install.py 在 macOS 安装时无窗口预热原生程序，生成 Bash/Zsh、Fish 和 PowerShell hook，保留配置，原子替换安装目录并提供回退备份。install.sh/install.ps1 只处理完整发行包或本地源码，不下载占位仓库地址。
+bootstrap.sh/bootstrap.ps1 识别平台与架构，下载正式 Release，校验 SHA256 后调用包内安装器并清理下载目录。install.sh/install.ps1 用于本地源码或完整发行包。
+
+install.py 在 macOS 安装时无窗口预热原生程序，生成 Bash/Zsh、Fish 和 PowerShell hook，保留配置，原子替换安装目录并提供回退备份。
 
 tools/build_release.py 打包四个视频、播放器、Python 运行时和许可。tools/smoke_release.py 在空 PATH 下验证安装、卸载及 CLI 转发。
 

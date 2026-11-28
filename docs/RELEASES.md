@@ -4,7 +4,7 @@
 
 ## 使用
 
-- macOS：解压后运行 ./saodem --install；也可运行 ./install.sh。
+- macOS：运行 README 中的 curl 命令；或解压后运行 ./saodem --install，也可运行 ./install.sh。
 - Windows：解压后双击 install.cmd，或运行 saodem.exe --install。
 - 安装后重新打开终端。卸载使用 saodem --uninstall。
 - Claude/Codex CLI 本身需要已安装；发行包提供主题层，不包含这两个工具。
@@ -15,9 +15,9 @@
 
 首发面向 macOS 12+（Intel/Apple Silicon）和 Windows 10/11 普通桌面版本。Windows 自动注册 PowerShell 配置；在 cmd.exe 中可直接使用 saodem.exe claude。Linux 真视频免依赖播放尚未实现，不在首发包承诺内。
 
-本机已验证 macOS Intel 包。工作流配置了 Windows 与 Apple Silicon 的独立 GitHub runner；本轮没有运行远端构建。构建及命令行检查不等同于实际 GUI 验证，公开发布前仍需验证这些平台的播放和窗口操作。
+macOS Intel 包已在本机验证播放。GitHub Actions 已通过 Intel、Apple Silicon 和 Windows 的构建及安装检查；Windows 的两套视频、循环、缩放、最小化恢复、跳过和关闭宿主也已在真实桌面测试窗口中通过。Apple Silicon 实际播放、Windows Terminal 的真实终端体验与扬声器声音尚未验证。
 
-本地构建采用临时签名；公开 macOS 包还需发行者的 Developer ID 签名及公证。Windows 可执行文件签名也由发行者配置。签名与系统授权不是额外运行库。
+当前 macOS 包采用临时签名，未使用 Developer ID 签名或公证；Windows 可执行文件未签名。
 
 升级会保留 config.json，替换内置素材，旧安装目录保留为 .previous-* 备份。卸载只清理当前安装与主题注册，不自动删除旧备份。
 
@@ -25,7 +25,9 @@
 
 curl 下载引导脚本负责识别系统和架构，并从 GitHub Releases 下载对应安装包。它不替代构建过程；免依赖安装依赖于包中已有的 Python 运行时和预编译播放器。
 
-当前 install.sh/install.ps1 仅执行本地安装，下载引导脚本尚未提供。公开 Release 和实际仓库地址确定后再配置引导入口。
+bootstrap.sh/bootstrap.ps1 从 nuomistack/saodem 的最新正式 Release 下载安装包与对应 SHA256 文件，校验通过后执行包内安装器。SAODEM_VERSION 可指定版本标签；下载失败或校验不符时停止安装，临时下载目录会清理。macOS 自动选择 Intel 或 Apple Silicon，包括 Rosetta 环境；Windows 当前提供 x64 包。Linux 和 Windows ARM64 不提供独立包。
+
+install.sh/install.ps1 继续用于本地源码或已解压的发行包。更新时再次运行引导脚本，现有安装器保留用户配置。完整命令见 README。
 
 源码提交和产物分发分开进行：build/、dist/ 已被 Git 忽略；最终压缩包和 SHA-256 校验文件作为 Release 附件分发。
 
@@ -57,7 +59,7 @@ Windows 构建步骤完成后，会调用 tools/verify_windows_playback.py：将
 
 报告区分 passed、failed 和 unavailable。没有可用 Windows 桌面或无法完成渲染时不会标记通过；验证步骤失败会阻止此次构建进入 Release 草稿流程，但已生成的安装包仍可作为 Actions 附件下载检查。
 
-当前本机为 macOS，Windows 桌面测试尚未执行。此工具静音测试视频渲染，不验证真实扬声器声音；宿主是隔离的测试窗口，也不代替 Windows Terminal 标签栏、真实 CLI 首屏和不同显示设备的人工验证。
+Windows 桌面测试已在 GitHub Windows runner 上通过。此工具静音测试视频渲染，不验证真实扬声器声音；宿主是隔离的测试窗口，也不代替 Windows Terminal 标签栏、真实 CLI 首屏和不同显示设备的人工验证。
 
 在有桌面的 Windows 测试机器上运行：
 
