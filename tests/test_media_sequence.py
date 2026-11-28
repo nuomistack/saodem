@@ -40,7 +40,7 @@ class MediaSequenceTest(unittest.TestCase):
             with patch.object(media_splash, '_run_interruptible', return_value=True) as launch:
                 media_splash.play_swift(Path('/intro.mp4'), None, 10.04, Path('/loop.mp4'))
                 self.assertIsNone(launch.call_args.args[1])
-                self.assertEqual(launch.call_args.kwargs['env']['SAODEM_OVERLAY_LOOP'], '/loop.mp4')
+                self.assertEqual(Path(launch.call_args.kwargs['env']['SAODEM_OVERLAY_LOOP']), Path('/loop.mp4'))
 
 
 LOOP_HARNESS = r'''let nsapp = NSApplication.shared
