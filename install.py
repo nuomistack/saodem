@@ -53,12 +53,12 @@ def find_python():
 
 def python_install_hint():
     if sys.platform == 'darwin':
-        return 'macOS: brew install python   或从 https://www.python.org/downloads/ 安装'
+        return 'macOS: brew install python, or install from https://www.python.org/downloads/'
     if sys.platform.startswith('linux'):
-        return 'Linux: sudo apt install python3   或 sudo dnf install python3'
+        return 'Linux: sudo apt install python3, or sudo dnf install python3'
     if os.name == 'nt':
-        return 'Windows: winget install Python.Python.3.12  或从 https://www.python.org/downloads/ 安装'
-    return '请安装 Python 3.8+：https://www.python.org/downloads/'
+        return 'Windows: winget install Python.Python.3.12, or install from https://www.python.org/downloads/'
+    return 'Install Python 3.8 or later: https://www.python.org/downloads/'
 
 
 def detect_apps(requested=None):
@@ -332,7 +332,7 @@ def copy_tree():
             HOME.rename(previous)
         stage.rename(HOME)
         if previous is not None:
-            print('旧安装备份:', previous)
+            print('Previous installation backup:', previous)
     except BaseException:
         if previous is not None and previous.exists() and not HOME.exists():
             previous.rename(HOME)
@@ -350,7 +350,7 @@ def warm_native_player(binary):
         subprocess.run([str(binary), '--bounds'], stdin=subprocess.DEVNULL,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
-        print('提示: 播放器预热未完成，首次播放时会继续初始化。')
+        print('Note: Player warm-up did not finish; initialization will continue on first playback.')
 
 
 def prepare_native_player():
@@ -365,24 +365,24 @@ def prepare_native_player():
         return
     swiftc = shutil.which('swiftc')
     if not swiftc:
-        print('提示: 未找到 swiftc，首次开屏可能较慢（将即时编译）')
+        print('Note: swiftc was not found. Source playback requires the Swift compiler.')
         return
     out_dir = HOME / 'cache' / 'overlay'
     out_dir.mkdir(parents=True, exist_ok=True)
     binary = out_dir / 'PlayOverlay'
     stamp = out_dir / '.stamp'
-    print('预编译开屏叠层…')
+    print('Compiling the native player...')
     proc = subprocess.run(
         [swiftc, '-O', '-o', str(binary), str(src),
          '-framework', 'AppKit', '-framework', 'AVFoundation', '-framework', 'QuartzCore'],
         capture_output=True, text=True,
     )
     if proc.returncode != 0:
-        print('警告: 开屏叠层预编译失败（运行时会重试）')
+        print('Warning: Native player compilation failed; playback will retry.')
         return
     key = '%s|%s' % (src.stat().st_mtime_ns, src.stat().st_size)
     stamp.write_text(key)
-    print('开屏叠层已预编译:', binary)
+    print('Native player compiled:', binary)
     warm_native_player(binary)
 
 
@@ -427,32 +427,32 @@ def source_hint(rc_files):
     if preferred is None and rc_files:
         preferred = Path(rc_files[0])
     if preferred is None:
-        return '请新开一个终端窗口以使配置生效。'
+        return 'Open a new terminal window to load the updated shell configuration.'
     if preferred.name.endswith('.fish'):
-        return '请执行: source %s\n或新开一个终端。' % preferred
+        return 'Run: source %s\nOr open a new terminal window.' % preferred
     if preferred.name.endswith('.ps1'):
-        return '请重新打开 PowerShell，或执行: . %s' % preferred
-    return '请执行: source %s\n或新开一个终端窗口（推荐）。' % preferred
+        return 'Open a new PowerShell window, or run: . %s' % preferred
+    return 'Run: source %s\nOr open a new terminal window (recommended).' % preferred
 
 
 def do_status():
-    print('SAODEM_HOME:', HOME, '→', '存在' if HOME.exists() else '不存在')
+    print('SAODEM_HOME:', HOME, '→', 'exists' if HOME.exists() else 'missing')
     meta = read_meta()
     if meta:
         print('version:', meta.get('version'))
         print('apps:', ', '.join(meta.get('apps') or []))
         hook = HOME / HOOK_SH
-        print('hook:', hook, '→', '存在' if hook.is_file() else '缺失')
+        print('hook:', hook, '→', 'exists' if hook.is_file() else 'missing')
         print('rc_files:')
         for f in meta.get('rc_files') or []:
             p = Path(f)
             marked = p.is_file() and MARKER_BEGIN in p.read_text(encoding='utf-8', errors='ignore')
-            print('  -', f, '(已注册)' if marked else '(无标记)')
+            print('  -', f, '(registered)' if marked else '(not registered)')
     py = find_python()
-    print('内置运行器:' if FROZEN else 'python3:', ' '.join(py) if py else '未找到')
+    print('Bundled runtime:' if FROZEN else 'python3:', ' '.join(py) if py else 'not found')
     for app in ('claude', 'codex'):
         path = which(app)
-        print('%s:' % app, path or '未在 PATH 中')
+        print('%s:' % app, path or 'not in PATH')
     return 0
 
 
@@ -475,8 +475,8 @@ def do_uninstall(dry_run=False):
             cleaned.append(str(p))
 
     if dry_run:
-        print('[dry-run] 将清理 rc:', cleaned or '(无)')
-        print('[dry-run] 将删除目录:', HOME if HOME.exists() else '(无)')
+        print('[dry-run] Shell files to clean:', cleaned or '(none)')
+        print('[dry-run] Installation directory to remove:', HOME if HOME.exists() else '(none)')
         return 0
 
     if HOME.exists():
@@ -488,41 +488,41 @@ def do_uninstall(dry_run=False):
             subprocess.Popen([str(powershell), '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              creationflags=subprocess.CREATE_NO_WINDOW)
-            print('当前进程退出后删除安装目录:', HOME)
+            print('Installation directory will be removed after this process exits:', HOME)
         else:
             shutil.rmtree(HOME)
-            print('已删除', HOME)
+            print('Removed installation:', HOME)
     else:
-        print('安装目录不存在:', HOME)
+        print('Installation directory does not exist:', HOME)
 
     if cleaned:
-        print('已从以下文件移除注册:')
+        print('Removed shell registration from:')
         for c in cleaned:
             print('  -', c)
     else:
-        print('未在 shell rc 中发现标记块（可能已手动删过）')
+        print('No Saodem registration was found in the shell configuration.')
 
     print()
     print(source_hint(cleaned or [str(p) for p in candidate_rc_files()[:2]]))
-    print('说明: 当前已打开的终端里旧函数可能仍在，新开终端后即干净。')
+    print('Existing terminal windows may still contain loaded functions. Open a new window to clear them.')
     return 0
 
 
 def do_install(apps, dry_run=False):
     python_cmd = find_python()
     if not python_cmd:
-        print('未检测到 Python 3.8+，无法安装。', file=sys.stderr)
+        print('Python 3.8 or later was not found; source installation cannot continue.', file=sys.stderr)
         print(python_install_hint(), file=sys.stderr)
         return 1
 
     missing = [a for a in ('claude', 'codex') if a in apps and not which(a)]
     present = [a for a in apps if which(a)]
     if missing:
-        print('警告: 以下命令不在 PATH 中（仍会注册函数，装好 CLI 后即可用）:')
+        print('Warning: These CLIs were not found in PATH. Their shell functions will be registered for use after the CLIs are installed:')
         for a in missing:
             print('  -', a)
     if present:
-        print('已检测到:', ', '.join(present))
+        print('Detected:', ', '.join(present))
 
     targets = select_rc_targets(candidate_rc_files())
     if dry_run:
@@ -550,7 +550,7 @@ def do_install(apps, dry_run=False):
     for path in candidate_rc_files():
         if path.is_file() and path not in targets:
             if remove_marked_block(path):
-                print('已清理旧注册:', path)
+                print('Removed old shell registration:', path)
 
     written = []
     for path in targets:
@@ -558,7 +558,7 @@ def do_install(apps, dry_run=False):
         action = upsert_marked_block(path, block, create=should_create(path))
         if action in ('written', 'created', 'unchanged'):
             written.append(path)
-            print('shell 注册 (%s): %s' % (action, path))
+            print('Shell registration (%s): %s' % (action, path))
 
     write_meta(apps, written, python_cmd)
     if legacy is not None:
@@ -567,19 +567,19 @@ def do_install(apps, dry_run=False):
         paths.append(Path.home() / '.config/fish/conf.d' / (LEGACY_NAME + '.fish'))
         for path in set(paths):
             if remove_marked_block(path, LEGACY_BEGIN, LEGACY_END):
-                print('已迁移旧注册:', path)
-        print('旧安装保留用于回退:', legacy)
+                print('Migrated legacy shell registration:', path)
+        print('Previous installation retained for rollback:', legacy)
     print()
-    print('已安装到', HOME)
-    print('版本', VERSION)
+    print('Installed to:', HOME)
+    print('Version:', VERSION)
     print()
     print(source_hint([str(p) for p in written]))
     print()
-    print('用法:')
-    print('  claude          # 走主题入口（刷新 shell 后）')
+    print('Usage:')
+    print('  claude          # Saodem entry (after opening a new terminal)')
     print('  SAODEM=off claude')
     print('  %s preview' % ' '.join(_shell_quote(part) for part in launcher_command(python_cmd)))
-    print('卸载:')
+    print('Uninstall:')
     print('  %s --uninstall' % _shell_quote(str(HOME / Path(sys.executable).name)) if FROZEN
           else '  python3 "%s/install.py" --uninstall' % HOME)
     return 0
@@ -591,7 +591,7 @@ def parse_apps(value):
     parts = [p.strip().lower() for p in value.split(',') if p.strip()]
     bad = [p for p in parts if p not in ('claude', 'codex')]
     if bad:
-        raise argparse.ArgumentTypeError('未知 app: %s' % ', '.join(bad))
+        raise argparse.ArgumentTypeError('Unknown application: %s' % ', '.join(bad))
     return parts
 
 
@@ -599,14 +599,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description='Install or uninstall saodem',
     )
-    parser.add_argument('--dry-run', action='store_true', help='只打印将要做的事')
-    parser.add_argument('--uninstall', action='store_true', help='干净卸载')
-    parser.add_argument('--status', action='store_true', help='查看安装状态')
+    parser.add_argument('--dry-run', action='store_true', help='Show the planned changes without modifying files')
+    parser.add_argument('--uninstall', action='store_true', help='Remove Saodem and its shell registration')
+    parser.add_argument('--status', action='store_true', help='Show installation status')
     parser.add_argument(
         '--apps',
         type=parse_apps,
         default=None,
-        help='注册哪些命令，逗号分隔: claude,codex（默认按 PATH 自动，都没有则两者都注册）',
+        help='CLIs to register, separated by commas: claude,codex (default: those found in PATH, or both if neither is found)',
     )
     args = parser.parse_args(argv)
 

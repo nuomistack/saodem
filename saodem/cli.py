@@ -11,9 +11,9 @@ WINDOWS = os.name == 'nt'
 
 def usage(code=2):
     sys.stderr.write(
-        'Saodem — 终端开场与循环视频\n'
-        '用法：\n'
-        '  saodem claude|codex [参数…]\n'
+        'Saodem - terminal intro and loop videos\n'
+        'Usage:\n'
+        '  saodem claude|codex [args...]\n'
         '  saodem splash [claude|codex]\n'
         '  saodem preview [claude|codex]\n'
         '  saodem reset\n'
@@ -28,14 +28,14 @@ def exec_direct(command):
         try:
             return subprocess.call(command)
         except OSError as e:
-            sys.stderr.write('无法启动 %s：%s\n' % (command[0], e))
+            sys.stderr.write('Could not start %s: %s\n' % (command[0], e))
             return 127
         finally:
             signal.signal(signal.SIGINT, previous)
     try:
         os.execvp(command[0], command)
     except OSError as e:
-        sys.stderr.write('无法启动 %s：%s\n' % (command[0], e))
+        sys.stderr.write('Could not start %s: %s\n' % (command[0], e))
         return 127
     return 127
 
@@ -72,7 +72,7 @@ def main(argv=None):
     cfg = app_config(app.key)
     base = app.find(cfg.get('command'))
     if not base:
-        sys.stderr.write('找不到 %s：请先安装，或在 config.json 写明 command。\n' % app.binary)
+        sys.stderr.write('Could not find %s. Install it first, or set its command in config.json.\n' % app.binary)
         return 127
 
     args = [str(a) for a in cfg.get('args', [])] + argv[1:]

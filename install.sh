@@ -9,7 +9,7 @@ if [ -x "$SCRIPT_DIR/saodem" ]; then
   esac
 fi
 if [ ! -f "$SCRIPT_DIR/install.py" ]; then
-  echo "请解压完整发行包，或在源码目录中运行安装脚本。" >&2
+  echo "Extract the complete release bundle, or run this script from a source checkout." >&2
   exit 1
 fi
 for candidate in python3 python; do
@@ -17,5 +17,5 @@ for candidate in python3 python; do
     exec "$candidate" "$SCRIPT_DIR/install.py" "$@"
   fi
 done
-echo "源码安装需要 Python 3.8+；免依赖使用请下载独立发行包。" >&2
+echo "Source installation requires Python 3.8+. Download a standalone release to install without additional runtimes." >&2
 exit 1

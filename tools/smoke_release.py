@@ -1,6 +1,7 @@
 """Verify a standalone archive with no external Python or player on PATH."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,8 @@ def invoke(command, env, expected=0):
                             encoding='utf-8', timeout=60)
     if result.returncode != expected:
         raise RuntimeError(result.stdout + result.stderr)
+    if re.search(r'[\u3400-\u9fff]', result.stdout + result.stderr):
+        raise RuntimeError('Unexpected Chinese text in release output: ' + result.stdout + result.stderr)
     return result.stdout
 
 
@@ -39,6 +42,9 @@ def main():
         metadata = json.loads(invoke([executable, '--diagnostics'], env))
         assert metadata['name'] == 'Saodem' and metadata['version']
         invoke([executable, '--help'], env)
+        invoke([executable, 'claude', '--help'], env, expected=127)
+        invoke([executable, '--install', '--dry-run'], env)
+        assert not Path(env['SAODEM_HOME']).exists()
         assert metadata['standalone'] and metadata['application'] == 'claude'
         assert metadata['native_player'] if sys.platform == 'darwin' else metadata['wpf_player']
         characters = Path(metadata['assets']) / 'characters'
@@ -51,6 +57,7 @@ def main():
         assert (bundle / 'licenses/PYINSTALLER.txt').is_file()
         assert (bundle / 'docs/CODE_GUIDE.md').is_file()
         assert (bundle / 'README.en.md').is_file()
+        assert not re.search(r'[\u3400-\u9fff]', (bundle / 'START-HERE.txt').read_text())
         if sys.platform == 'win32':
             program = tools / 'stub.cs'
             program.write_text('using System; public class Stub { public static void Main() { Console.WriteLine("CLAUDE-STUB"); } }')
@@ -69,6 +76,7 @@ def main():
         hook = (Path(env['SAODEM_HOME']) / 'shell-hook.sh').read_text()
         assert str(installed) in hook and 'run.py' not in hook
         assert profile.read_text().count('# >>> saodem >>>') == 1
+        invoke([installed, '--status'], env)
         assert 'user settings preserved' in profile.read_text()
         assert 'CLAUDE-STUB' in invoke([installed, 'claude', '--help'], env)
         (Path(env['SAODEM_HOME']) / 'config.json').write_text(json.dumps({'character': 'retired'}))
@@ -84,6 +92,7 @@ def main():
         assert not Path(env['SAODEM_HOME']).exists()
         assert 'user settings preserved' in profile.read_text()
         assert '# >>> saodem >>>' not in profile.read_text()
+        invoke([executable, '--uninstall'], env)
     print('PASS: embedded runtime, bundled player/video, CLI forwarding, installation and uninstall with an empty tool PATH')
 
 

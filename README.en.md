@@ -34,13 +34,13 @@ saodem --uninstall
 To install a specific version on macOS:
 
 ~~~sh
-curl -fsSL https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.sh | SAODEM_VERSION=v0.4.0 sh
+curl -fsSL https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.sh | SAODEM_VERSION=v0.4.1 sh
 ~~~
 
 On Windows:
 
 ~~~powershell
-$env:SAODEM_VERSION = 'v0.4.0'
+$env:SAODEM_VERSION = 'v0.4.1'
 irm https://raw.githubusercontent.com/nuomistack/saodem/main/bootstrap.ps1 | iex
 Remove-Item Env:SAODEM_VERSION
 ~~~

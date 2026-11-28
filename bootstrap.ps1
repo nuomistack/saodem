@@ -16,7 +16,7 @@
             throw 'No published release is available, or GitHub could not be reached.'
         }
     }
-    if ($version -cnotmatch '^v[0-9][a-zA-Z0-9._-]*$') { throw 'SAODEM_VERSION must be a version tag such as v0.4.0.' }
+    if ($version -cnotmatch '^v[0-9][a-zA-Z0-9._-]*$') { throw 'SAODEM_VERSION must be a version tag such as v0.4.1.' }
     $asset = 'saodem-windows-x86_64.zip'
     $temporary = Join-Path ([IO.Path]::GetTempPath()) ('saodem-download-' + [Guid]::NewGuid().ToString('N'))
     [void](New-Item -ItemType Directory -Path $temporary)

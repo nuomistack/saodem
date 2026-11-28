@@ -14,6 +14,7 @@ class CliTest(unittest.TestCase):
             self.assertEqual(cli.main(['--help']), 0)
         self.assertIn('Saodem', output.getvalue())
         self.assertIn('saodem claude', output.getvalue())
+        self.assertNotRegex(output.getvalue(), r'[\u3400-\u9fff]')
 
     def test_noninteractive_call_preserves_arguments(self):
         with patch.object(cli, 'app_config', return_value={'command': ['/real/claude'], 'args': ['--model', 'test']}):

@@ -1,9 +1,11 @@
 import os
+import io
 import json
 import sys
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
@@ -60,7 +62,9 @@ class InstallTest(unittest.TestCase):
         self.assertNotIn(installer.MARKER_BEGIN, text2)
 
     def test_install_uninstall_roundtrip(self):
-        code = installer.do_install(['claude'], dry_run=False)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = installer.do_install(['claude'], dry_run=False)
         self.assertEqual(code, 0)
         self.assertTrue((self.home / 'run.py').is_file())
         self.assertTrue((self.home / installer.HOOK_SH).is_file())
@@ -70,11 +74,14 @@ class InstallTest(unittest.TestCase):
         self.assertIn('shell-hook.sh', rc_text)
         self.assertNotIn('saodem() {', rc_text)
 
-        code = installer.do_uninstall(dry_run=False)
+        with redirect_stdout(output):
+            self.assertEqual(installer.do_status(), 0)
+            code = installer.do_uninstall(dry_run=False)
         self.assertEqual(code, 0)
         self.assertFalse(self.home.exists())
         self.assertNotIn(installer.MARKER_BEGIN, self.rc.read_text(encoding='utf-8'))
         self.assertIn('export FOO=1', self.rc.read_text(encoding='utf-8'))
+        self.assertNotRegex(output.getvalue(), r'[\u3400-\u9fff]')
 
     def test_skip_rc_that_sources_another(self):
         base = Path(self.tmp.name) / 'rc'

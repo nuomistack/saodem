@@ -97,14 +97,16 @@ def main():
     if (ROOT / 'LICENSE').is_file():
         shutil.copy2(ROOT / 'LICENSE', bundle / 'LICENSE')
     if sys.platform == 'win32':
-        (bundle / 'install.cmd').write_text('@echo off' + chr(13) + chr(10) + '"%~dp0saodem.exe" --install %*' + chr(13) + chr(10) + 'pause' + chr(13) + chr(10))
+        (bundle / 'install.cmd').write_text('@echo off\r\n"%~dp0saodem.exe" --install %*\r\necho Press any key to close this window.\r\npause >nul\r\n')
     else:
         shutil.copy2(ROOT / 'install.sh', bundle / 'install.sh')
         (bundle / 'install.sh').chmod(0o755)
-    (bundle / 'START-HERE.txt').write_text('本发行包自带 Python 运行时和播放器，不需要安装 Python、Swift、mpv 或 ffplay。'+chr(10)+
-        'macOS: ./saodem --install'+chr(10)+'Windows: 双击 install.cmd，或 saodem.exe --install'+chr(10)+
-        '安装后重新打开终端；Claude/Codex CLI 本身需要已安装。'+chr(10)+
-        'Claude/Codex 各有主视频和循环视频；按 Enter/Esc 跳过并进入 CLI。'+chr(10), encoding='utf-8')
+    (bundle / 'START-HERE.txt').write_text(
+        'This release includes the Python runtime and native player. No separate Python, Swift, mpv, or ffplay installation is needed.\n'
+        'macOS: ./saodem --install\n'
+        'Windows: Double-click install.cmd, or run saodem.exe --install.\n'
+        'Open a new terminal after installation. Install Claude Code or Codex CLI separately.\n'
+        'Each CLI has an intro and loop video. Press Enter/Esc to skip and start the CLI.\n', encoding='utf-8')
     manifest = {'name': 'Saodem', 'platform': name, 'architecture': machine, 'embedded_python': sys.version.split()[0],
                 'native_player': sys.platform in ('darwin', 'win32'), 'application': 'claude',
                 'applications': list(APPLICATIONS),

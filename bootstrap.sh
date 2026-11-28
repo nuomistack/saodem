@@ -31,7 +31,7 @@ main() (
   fi
   case $version in
     v[0-9]*) ;;
-    *) echo 'SAODEM_VERSION must be a version tag such as v0.4.0.' >&2; exit 1 ;;
+    *) echo 'SAODEM_VERSION must be a version tag such as v0.4.1.' >&2; exit 1 ;;
   esac
   case $version in *[!a-zA-Z0-9._-]*) echo 'Invalid release tag.' >&2; exit 1 ;; esac
   asset=saodem-macos-$architecture.tar.gz
