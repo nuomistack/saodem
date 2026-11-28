@@ -41,10 +41,11 @@ main() (
   cd "$temporary"
   echo "Downloading Saodem $version ($architecture)…"
   for file in "$asset" "$asset.sha256"; do
-    curl -fsSL --retry 2 --connect-timeout 15 --max-time 600 -o "$file" "$repository/releases/download/$version/$file" || {
+    curl -fL --retry 2 --connect-timeout 15 --max-time 600 -o "$file" "$repository/releases/download/$version/$file" || {
       echo "Could not download $file for $version." >&2; exit 1;
     }
   done
+  echo 'Verifying SHA256...'
   read -r expected filename < "$asset.sha256"
   case $expected in *[!a-fA-F0-9]*) echo 'Invalid SHA256 file.' >&2; exit 1 ;; esac
   if [ "${#expected}" -ne 64 ] || [ "$filename" != "$asset" ]; then
@@ -54,10 +55,12 @@ main() (
   if [ "${actual%% *}" != "$expected" ]; then
     echo 'SHA256 mismatch; installation was stopped.' >&2; exit 1
   fi
+  echo 'Extracting release...'
   tar -xzf "$asset"
   if [ ! -x saodem/saodem ]; then
     echo 'The release does not contain the Saodem executable.' >&2; exit 1
   fi
+  echo 'Installing Saodem...'
   ./saodem/saodem --install "$@"
 )
 
