@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def invoke(command, env, expected=0):
-    result = subprocess.run([str(part) for part in command], env=env, capture_output=True, text=True,
+    result = subprocess.run([str(part) for part in command], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                             encoding='utf-8', timeout=60)
     if result.returncode != expected:
         raise RuntimeError(result.stdout + result.stderr)
@@ -69,7 +69,13 @@ def main():
             stub.write_text('#!/bin/sh' + chr(10) + 'printf CLAUDE-STUB' + chr(10))
             stub.chmod(0o755)
         assert 'CLAUDE-STUB' in invoke([executable, 'claude', '--help'], env)
-        invoke([executable, '--install', '--apps', 'claude'], env)
+        if sys.platform == 'win32':
+            launcher = bundle / 'install.cmd'
+            assert b'\r\r\n' not in launcher.read_bytes()
+            cmd = Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
+            invoke([cmd, '/d', '/c', launcher, '--apps', 'claude'], env)
+        else:
+            invoke([executable, '--install', '--apps', 'claude'], env)
         installed = Path(env['SAODEM_HOME']) / executable.name
         assert installed.is_file()
         assert json.loads(invoke([installed, '--diagnostics'], env))['standalone']

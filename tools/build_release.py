@@ -97,7 +97,11 @@ def main():
     if (ROOT / 'LICENSE').is_file():
         shutil.copy2(ROOT / 'LICENSE', bundle / 'LICENSE')
     if sys.platform == 'win32':
-        (bundle / 'install.cmd').write_text('@echo off\r\n"%~dp0saodem.exe" --install %*\r\necho Press any key to close this window.\r\npause >nul\r\n')
+        (bundle / 'install.cmd').write_bytes(
+            b'@echo off\r\n"%~dp0saodem.exe" --install %*\r\n'
+            b'set "saodem_install_status=%errorlevel%"\r\n'
+            b'echo Press any key to close this window.\r\npause >nul\r\n'
+            b'exit /b %saodem_install_status%\r\n')
     else:
         shutil.copy2(ROOT / 'install.sh', bundle / 'install.sh')
         (bundle / 'install.sh').chmod(0o755)
