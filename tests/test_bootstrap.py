@@ -142,10 +142,11 @@ function Invoke-RestMethod {
 }
 Invoke-Expression ([IO.File]::ReadAllText($env:SAODEM_TEST_BOOTSTRAP))
 ''')
-        return subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-File', str(script)],
-                              env={**self.env, 'SAODEM_TEST_WINDOWS_ARCH': 'AMD64',
-                                   'SAODEM_TEST_WINDOWS_NATIVE_ARCH': '', 'SAODEM_TEST_BOOTSTRAP': str(ROOT / 'bootstrap.ps1'),
-                                   'DOTNET_SYSTEM_GLOBALIZATION_INVARIANT': '1', **environment},
+        env = {key: value for key, value in self.env.items() if key.upper() != 'PSMODULEPATH'}
+        env.update(SAODEM_TEST_WINDOWS_ARCH='AMD64', SAODEM_TEST_WINDOWS_NATIVE_ARCH='',
+                   SAODEM_TEST_BOOTSTRAP=str(ROOT / 'bootstrap.ps1'), DOTNET_SYSTEM_GLOBALIZATION_INVARIANT='1')
+        env.update(environment)
+        return subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-File', str(script)], env=env,
                               capture_output=True, text=True, timeout=45, check=False)
 
     def check_success(self, result):
